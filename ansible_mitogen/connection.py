@@ -184,6 +184,7 @@ def _connect_docker(spec):
         'kwargs': {
             'username': spec.remote_user(),
             'container': spec.remote_addr(),
+            'docker_path': spec.mitogen_docker_path(),
             'python_path': spec.python_path(rediscover_python=True),
             'connect_timeout': spec.timeout(),
             'remote_name': get_remote_name(spec),
@@ -288,6 +289,7 @@ def _connect_podman(spec):
         'kwargs': {
             'username': spec.remote_user(),
             'container': spec.remote_addr(),
+            'podman_path': spec.mitogen_podman_path(),
             'python_path': spec.python_path(rediscover_python=True),
             'connect_timeout': spec.timeout(),
             'remote_name': get_remote_name(spec),

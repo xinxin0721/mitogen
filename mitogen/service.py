@@ -950,8 +950,8 @@ class FileService(Service):
         return {
             u'size': st.st_size,
             u'mode': st.st_mode,
-            u'owner': self._name_or_none(pwd.getpwuid, 0, 'pw_name'),
-            u'group': self._name_or_none(grp.getgrgid, 0, 'gr_name'),
+            u'owner': self._name_or_none(pwd.getpwuid, st.st_uid, 'pw_name'),
+            u'group': self._name_or_none(grp.getgrgid, st.st_gid, 'gr_name'),
             u'mtime': float(st.st_mtime),  # Python 2.4 uses int.
             u'atime': float(st.st_atime),  # Python 2.4 uses int.
         }

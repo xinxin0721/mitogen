@@ -31,6 +31,7 @@
 
 import logging
 
+import mitogen.core
 import mitogen.parent
 
 
@@ -39,18 +40,22 @@ LOG = logging.getLogger(__name__)
 
 class Options(mitogen.parent.Options):
     container = None
+    image = None
     username = None
     podman_path = 'podman'
 
-    def __init__(self, container=None, podman_path=None, username=None,
-                 **kwargs):
+    def __init__(self, container=None, image=None, podman_path=None,
+                 username=None, **kwargs):
         super(Options, self).__init__(**kwargs)
-        assert container is not None
-        self.container = container
+        assert container or image
+        if container:
+            self.container = mitogen.core.to_text(container)
+        if image:
+            self.image = mitogen.core.to_text(image)
         if podman_path:
-            self.podman_path = podman_path
+            self.podman_path = mitogen.core.to_text(podman_path)
         if username:
-            self.username = username
+            self.username = mitogen.core.to_text(username)
 
 
 class Connection(mitogen.parent.Connection):
@@ -63,11 +68,17 @@ class Connection(mitogen.parent.Connection):
     }
 
     def _get_name(self):
-        return u'podman.' + self.options.container
+        return u'podman.' + (self.options.container or self.options.image)
 
     def get_boot_command(self):
-        args = [self.options.podman_path, 'exec']
+        args = ['--interactive']
         if self.options.username:
             args += ['--user=' + self.options.username]
-        args += ["--interactive", "--", self.options.container]
-        return args + super(Connection, self).get_boot_command()
+
+        bits = [self.options.podman_path]
+        if self.options.container:
+            bits += ['exec'] + args + ['--', self.options.container]
+        elif self.options.image:
+            bits += ['run'] + args + ['--rm', self.options.image]
+
+        return bits + super(Connection, self).get_boot_command()

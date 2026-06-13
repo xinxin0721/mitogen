@@ -65,6 +65,11 @@ class Connection(ansible_mitogen.connection.Connection):
         connection_options = Connection.vanilla_class.connection_options
         parameters = []
         for key in connection_options:
+            # 'kubectl_container' is handled separately as the 'container'
+            # kwarg to the mitogen kubectl connection (it is an exec
+            # subcommand flag, not a global kubectl flag).
+            if key == 'kubectl_container':
+                continue
             task_var_name = 'ansible_%s' % key
             task_var = self.get_task_var(task_var_name)
             if task_var is not None:

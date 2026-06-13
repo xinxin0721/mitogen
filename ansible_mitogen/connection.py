@@ -199,6 +199,7 @@ def _connect_kubectl(spec):
         'method': 'kubectl',
         'kwargs': {
             'pod': spec.remote_addr(),
+            'container': spec.kubectl_container(),
             'python_path': spec.python_path(),
             'connect_timeout': spec.timeout(),
             'kubectl_path': spec.mitogen_kubectl_path(),

@@ -355,6 +355,12 @@ class Spec(with_metaclass(abc.ABCMeta, object)):
         """
 
     @abc.abstractmethod
+    def kubectl_container(self):
+        """
+        The container name within the pod for the 'kubectl' transport.
+        """
+
+    @abc.abstractmethod
     def mitogen_incus_path(self):
         """
         The path to the "incus" program for the 'incus' transport.
@@ -594,6 +600,9 @@ class PlayContextSpec(Spec):
 
     def mitogen_kubectl_path(self):
         return self._connection.get_task_var('mitogen_kubectl_path')
+
+    def kubectl_container(self):
+        return self._connection.get_task_var('ansible_kubectl_container')
 
     def mitogen_incus_path(self):
         return self._connection.get_task_var('mitogen_incus_path')
@@ -845,6 +854,9 @@ class MitogenViaSpec(Spec):
 
     def mitogen_kubectl_path(self):
         return self._host_vars.get('mitogen_kubectl_path')
+
+    def kubectl_container(self):
+        return self._host_vars.get('ansible_kubectl_container')
 
     def mitogen_incus_path(self):
         return self._host_vars.get('mitogen_incus_path')

@@ -33,13 +33,15 @@ import mitogen.parent
 
 class Options(mitogen.parent.Options):
     pod = None
+    container = None
     kubectl_path = 'kubectl'
     kubectl_args = None
 
-    def __init__(self, pod, kubectl_path=None, kubectl_args=None, **kwargs):
+    def __init__(self, pod, container=None, kubectl_path=None, kubectl_args=None, **kwargs):
         super(Options, self).__init__(**kwargs)
         assert pod
         self.pod = pod
+        self.container = container
         if kubectl_path:
             self.kubectl_path = kubectl_path
         self.kubectl_args = kubectl_args or []
@@ -55,7 +57,12 @@ class Connection(mitogen.parent.Connection):
     }
 
     def _get_name(self):
-        return u'kubectl.%s%s' % (self.options.pod, self.options.kubectl_args)
+        name = u'kubectl.%s' % (self.options.pod,)
+        if self.options.container:
+            name += u'.%s' % (self.options.container,)
+        if self.options.kubectl_args:
+            name += u'(%s)' % (u' '.join(self.options.kubectl_args),)
+        return name
 
     def get_boot_command(self):
         bits = [
@@ -63,4 +70,6 @@ class Connection(mitogen.parent.Connection):
         ] + self.options.kubectl_args + [
             'exec', '-it', self.options.pod
         ]
+        if self.options.container:
+            bits += ['-c', self.options.container]
         return bits + ["--"] + super(Connection, self).get_boot_command()

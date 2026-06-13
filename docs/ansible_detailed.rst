@@ -813,6 +813,8 @@ Like the :ans:conn:`kubectl` except connection delegation is supported.
 
 * ``ansible_host``: Name of pod (default: inventory hostname).
 * ``ansible_user``: Name of user to authenticate to API as.
+* ``ansible_kubectl_container``: Name of the container within the pod to
+  connect to. Required for multi-container pods.
 * ``mitogen_mask_remote_name``: if :data:`True`, mask the identity of the
   Ansible controller process on remote machines. To simplify diagnostics,
   Mitogen produces remote processes named like

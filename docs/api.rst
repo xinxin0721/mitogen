@@ -325,7 +325,7 @@ Connection Methods
         Filename or complete path to the ``jexec`` binary. ``PATH`` will be
         searched if given as a filename. Defaults to ``/usr/sbin/jexec``.
 
-.. method:: Router.kubectl (pod, kubectl_path=None, kubectl_args=None, \**kwargs)
+.. method:: Router.kubectl (pod, container=None, kubectl_path=None, kubectl_args=None, \**kwargs)
 
     Construct a context in a container via the Kubernetes ``kubectl``
     program.
@@ -334,11 +334,16 @@ Connection Methods
 
     :param str pod:
         Kubernetes pod to connect to.
+    :param str container:
+        Container within the pod to connect to. If not specified,
+        ``kubectl`` will use the default container. This is required for
+        multi-container pods.
     :param str kubectl_path:
         Filename or complete path to the ``kubectl`` binary. ``PATH`` will
         be searched if given as a filename. Defaults to ``kubectl``.
     :param list kubectl_args:
-        Additional arguments to pass to the ``kubectl`` command.
+        Additional arguments to pass to the ``kubectl`` command (before
+        the ``exec`` subcommand), for example ``["-n", "prod"]``.
 
 .. method:: Router.lxc (container, lxc_attach_path=None, \**kwargs)
 

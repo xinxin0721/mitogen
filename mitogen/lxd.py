@@ -68,7 +68,7 @@ class Connection(mitogen.parent.Connection):
         bits = [
             self.options.lxc_path,
             'exec',
-            '--mode=noninteractive',
+            '--mode=non-interactive',
             self.options.container,
             '--',
         ]

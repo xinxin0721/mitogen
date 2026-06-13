@@ -76,7 +76,7 @@ class Connection(mitogen.parent.Connection):
 
         bits = [self.options.docker_path]
         if self.options.container:
-            bits += ['exec'] + args + [self.options.container]
+            bits += ['exec'] + args + ['--', self.options.container]
         elif self.options.image:
             bits += ['run'] + args + ['--rm', self.options.image]
 

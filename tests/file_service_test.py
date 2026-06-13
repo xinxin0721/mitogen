@@ -1,9 +1,15 @@
 import sys
+import unittest
 
 import mitogen.core
 import mitogen.service
 
 import testlib
+
+try:
+    import pathlib
+except ImportError:
+    pathlib = None
 
 
 class FetchTest(testlib.RouterMixin, testlib.TestCase):
@@ -139,6 +145,71 @@ class FetchTest(testlib.RouterMixin, testlib.TestCase):
                     context=self.router.myself(),
                     path=path,
                     out_fp=None
+                )
+            )
+        finally:
+            pool.stop()
+
+        expect = service.unregistered_msg % (path,)
+        self.assertIn(expect, e.args[0])
+
+
+@unittest.skipIf(pathlib is None, "pathlib not available")
+class PathLikeTest(testlib.RouterMixin, testlib.TestCase):
+    klass = mitogen.service.FileService
+
+    def replyable_msg(self, **kwargs):
+        recv = mitogen.core.Receiver(self.router, persist=False)
+        msg = mitogen.core.Message(
+            src_id=mitogen.context_id,
+            reply_to=recv.handle,
+            **kwargs
+        )
+        msg.router = self.router
+        return recv, msg
+
+    def test_register_pathlike(self):
+        service = self.klass(self.router)
+        service.register(pathlib.Path('/etc/passwd'))
+        self.assertIn('/etc/passwd', service._paths)
+
+    def test_register_prefix_pathlike(self):
+        service = self.klass(self.router)
+        service.register_prefix(pathlib.Path('/etc'))
+        self.assertIn('/etc', service._prefixes)
+
+    def test_fetch_pathlike(self):
+        recv = mitogen.core.Receiver(self.router)
+        service = self.klass(self.router)
+        service.register(pathlib.Path('/etc/passwd'))
+        recv, msg = self.replyable_msg()
+        service.fetch(
+            path=pathlib.Path('/etc/passwd'),
+            sender=recv.to_sender(),
+            msg=msg,
+        )
+        resp = recv.get().unpickle()
+        self.assertIsInstance(resp, dict)
+
+    def test_prefix_authorized_pathlike_traversal_rejected(self):
+        l1 = self.router.local()
+
+        service = self.klass(self.router)
+        service.register_prefix(pathlib.Path('/etc'))
+
+        pool = mitogen.service.Pool(
+            router=self.router,
+            services=[service],
+            size=1,
+        )
+        path = '/etc/foo/bar/../../../passwd'
+        try:
+            e = self.assertRaises(mitogen.core.CallError,
+                lambda: l1.call(
+                    mitogen.service.FileService.get,
+                    context=self.router.myself(),
+                    path=path,
+                    out_fp=None,
                 )
             )
         finally:

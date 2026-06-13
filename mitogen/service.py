@@ -131,6 +131,10 @@ def validate_arg_spec(spec, args):
                 'Required argument %r missing.' % (name,)
             )
 
+        if hasattr(os, 'fspath') and isinstance(obj, os.PathLike):
+            obj = os.fspath(obj)
+            args[name] = obj
+
         if not isinstance(obj, spec[name]):
             raise mitogen.core.CallError(
                 'Argument %r type incorrect, got %r, expected %r' % (
@@ -922,6 +926,8 @@ class FileService(Service):
         :param str path:
             File path.
         """
+        if hasattr(os, 'fspath'):
+            path = os.fspath(path)
         if path not in self._paths:
             LOG.debug('%r: registering %r', self, path)
             self._paths.add(path)
@@ -938,6 +944,8 @@ class FileService(Service):
         :param str path:
             File path.
         """
+        if hasattr(os, 'fspath'):
+            path = os.fspath(path)
         if path not in self._prefixes:
             LOG.debug('%r: registering prefix %r', self, path)
             self._prefixes.add(path)

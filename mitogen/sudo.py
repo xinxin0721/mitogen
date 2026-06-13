@@ -111,10 +111,22 @@ def make_sudo_parser():
 
 
 def parse_sudo_flags(args):
+    # optparse store_true rejects --preserve-env=VALUE; intercept it
+    # before the parser sees it so the long form can pass through.
+    preserve_env_value = None
+    filtered = []
+    for arg in args:
+        if arg.startswith('--preserve-env='):
+            preserve_env_value = arg[len('--preserve-env='):]
+        else:
+            filtered.append(arg)
+
     parser = make_sudo_parser()
-    opts, args = parser.parse_args(args)
+    opts, args = parser.parse_args(filtered)
     if len(args):
         raise mitogen.core.StreamError('unsupported sudo arguments:'+str(args))
+    if preserve_env_value is not None:
+        opts.preserve_env = preserve_env_value
     return opts
 
 
@@ -211,7 +223,10 @@ class Connection(mitogen.parent.Connection):
             '-u', self.options.username,
         ]
         if self.options.preserve_env:
-            bits += ['-E']
+            if not isinstance(self.options.preserve_env, bool):
+                bits += ['--preserve-env=' + self.options.preserve_env]
+            else:
+                bits += ['-E']
         if self.options.set_home:
             bits += ['-H']
         if self.options.login:

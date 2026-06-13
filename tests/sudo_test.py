@@ -48,6 +48,37 @@ class PasswordPromptInProgressTest(testlib.TestCase):
         self.assertIsNone(mitogen.sudo.PASSWORD_PROMPT_RE.search(u'[sudo: mitogen-sudo-prompt:] 密码： *\n'.encode('utf-8')))
 
 
+class ParseSudoFlagsTest(testlib.TestCase):
+    def test_short_E(self):
+        opts = mitogen.sudo.parse_sudo_flags(['-E'])
+        self.assertTrue(opts.preserve_env)
+
+    def test_long_preserve_env_bool(self):
+        opts = mitogen.sudo.parse_sudo_flags(['--preserve-env'])
+        self.assertTrue(opts.preserve_env)
+
+    def test_long_preserve_env_with_value(self):
+        opts = mitogen.sudo.parse_sudo_flags(
+            ['--preserve-env=PATH,LD_LIBRARY_PATH']
+        )
+        self.assertEqual(opts.preserve_env, 'PATH,LD_LIBRARY_PATH')
+
+    def test_long_preserve_env_value_mixed_with_other_flags(self):
+        opts = mitogen.sudo.parse_sudo_flags(
+            ['--user', 'nobody',
+             '--preserve-env=PATH,LD_LIBRARY_PATH',
+             '--set-home']
+        )
+        self.assertEqual(opts.preserve_env, 'PATH,LD_LIBRARY_PATH')
+        self.assertEqual(opts.user, 'nobody')
+        self.assertTrue(opts.set_home)
+
+    def test_unknown_flag_raises(self):
+        e = self.assertRaises(mitogen.core.StreamError,
+            lambda: mitogen.sudo.parse_sudo_flags(['--bogus-flag']))
+        self.assertIn('sudo:', str(e))
+
+
 class ConstructorTest(testlib.RouterMixin, testlib.TestCase):
     sudo_path = testlib.data_path('stubs/stub-sudo.py')
 
@@ -97,6 +128,18 @@ class ConstructorTest(testlib.RouterMixin, testlib.TestCase):
             '--'
         ]
         self.assertEqual(argv[:len(expected_argv_tail)], expected_argv_tail)
+
+    def test_preserve_env_short_argv(self):
+        context, argv = self.run_sudo(sudo_args=['-E'])
+        self.assertIn('-E', argv)
+        self.assertNotIn('--preserve-env', argv)
+
+    def test_preserve_env_value_argv(self):
+        context, argv = self.run_sudo(
+            sudo_args=['--preserve-env=PATH,LD_LIBRARY_PATH']
+        )
+        self.assertIn('--preserve-env=PATH,LD_LIBRARY_PATH', argv)
+        self.assertNotIn('-E', argv)
 
     def test_tty_preserved(self):
         # issue #481

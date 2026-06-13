@@ -187,6 +187,7 @@ def _connect_docker(spec):
             'python_path': spec.python_path(rediscover_python=True),
             'connect_timeout': spec.timeout(),
             'remote_name': get_remote_name(spec),
+            'docker_path': spec.mitogen_docker_path(),
         }
     }
 
@@ -281,7 +282,7 @@ def _connect_machinectl(spec):
 
 def _connect_podman(spec):
     """
-    Return ContextService arguments for a Docker connection.
+    Return ContextService arguments for a Podman connection.
     """
     return {
         'method': 'podman',
@@ -291,6 +292,7 @@ def _connect_podman(spec):
             'python_path': spec.python_path(rediscover_python=True),
             'connect_timeout': spec.timeout(),
             'remote_name': get_remote_name(spec),
+            'podman_path': spec.mitogen_podman_path(),
         }
     }
 

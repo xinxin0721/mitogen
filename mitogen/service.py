@@ -780,6 +780,8 @@ class PushFileService(Service):
         that instead of the path's code as source code. This works around some bugs
         of source modules such as relative imports on unsupported Python versions
         """
+        if hasattr(os, 'fspath'):
+            path = os.fspath(path)
         if path not in self._cache:
             LOG.debug('caching small file %s', path)
             if overridden_source is None:
@@ -822,6 +824,8 @@ class PushFileService(Service):
         'context': mitogen.core.Context,
     })
     def forward(self, path, context):
+        if hasattr(os, 'fspath'):
+            path = os.fspath(path)
         LOG.debug('%r.forward(%r, %r)', self, path, context)
         func = lambda: self._forward(context, path)
 
@@ -922,6 +926,8 @@ class FileService(Service):
         :param str path:
             File path.
         """
+        if hasattr(os, 'fspath'):
+            path = os.fspath(path)
         if path not in self._paths:
             LOG.debug('%r: registering %r', self, path)
             self._paths.add(path)
@@ -938,6 +944,8 @@ class FileService(Service):
         :param str path:
             File path.
         """
+        if hasattr(os, 'fspath'):
+            path = os.fspath(path)
         if path not in self._prefixes:
             LOG.debug('%r: registering prefix %r', self, path)
             self._prefixes.add(path)
@@ -1043,6 +1051,8 @@ class FileService(Service):
         :raises Error:
             Unregistered path, or Sender did not match requestee context.
         """
+        if hasattr(os, 'fspath'):
+            path = os.fspath(path)
         if (
             (path not in self._paths) and
             (not self._prefix_is_authorized(path)) and
@@ -1128,6 +1138,8 @@ class FileService(Service):
             `metadata` is a dictionary of file metadata as documented in
             :meth:`fetch`.
         """
+        if hasattr(os, 'fspath'):
+            path = os.fspath(path)
         LOG.debug('get_file(): fetching %r from %r', path, context)
         t0 = mitogen.core.now()
         recv = mitogen.core.Receiver(router=context.router)

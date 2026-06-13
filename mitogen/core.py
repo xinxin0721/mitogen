@@ -264,7 +264,10 @@ if sys.version_info >= (3, 0):
     b = str.encode
     BytesType = bytes
     UnicodeType = str
-    FsPathTypes = (str,)
+    try:
+        FsPathTypes = (str, os.PathLike)
+    except AttributeError:
+        FsPathTypes = (str,)
     BufferType = lambda buf, start: memoryview(buf)[start:]
     integer_types = (int,)
     iteritems, iterkeys, itervalues = dict.items, dict.keys, dict.values

@@ -98,6 +98,39 @@ class ConstructorTest(testlib.RouterMixin, testlib.TestCase):
         ]
         self.assertEqual(argv[:len(expected_argv_tail)], expected_argv_tail)
 
+    def test_preserve_env_produces_short_flag(self):
+        context, argv = self.run_sudo(
+            sudo_args=['--preserve-env']
+        )
+        expected_argv_tail = [
+            self.sudo_path,
+            '-p', 'mitogen-sudo-prompt:',
+            '-u', 'root',
+            '-E',
+            '--'
+        ]
+        self.assertEqual(argv[:len(expected_argv_tail)], expected_argv_tail)
+
+    def test_preserve_env_with_vars(self):
+        context, argv = self.run_sudo(
+            sudo_args=['--preserve-env=PATH,LD_LIBRARY_PATH']
+        )
+        expected_argv_tail = [
+            self.sudo_path,
+            '-p', 'mitogen-sudo-prompt:',
+            '-u', 'root',
+            '--preserve-env=PATH,LD_LIBRARY_PATH',
+            '--'
+        ]
+        self.assertEqual(argv[:len(expected_argv_tail)], expected_argv_tail)
+
+    def test_unknown_args_raise(self):
+        self.assertRaises(
+            mitogen.core.StreamError,
+            self.run_sudo,
+            sudo_args=['--bogus-flag'],
+        )
+
     def test_tty_preserved(self):
         # issue #481
         os.environ['PREHISTORIC_SUDO'] = '1'

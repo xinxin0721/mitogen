@@ -112,9 +112,20 @@ def make_sudo_parser():
 
 def parse_sudo_flags(args):
     parser = make_sudo_parser()
-    opts, args = parser.parse_args(args)
+    # Extract --preserve-env=<vars> before optparse, which only understands
+    # --preserve-env as a boolean (store_true) flag. The =<vars> form must
+    # be passed through to sudo verbatim.
+    preserve_env_with_vars = []
+    filtered_args = []
+    for arg in args:
+        if arg.startswith('--preserve-env='):
+            preserve_env_with_vars.append(arg)
+        else:
+            filtered_args.append(arg)
+    opts, args = parser.parse_args(filtered_args)
     if len(args):
         raise mitogen.core.StreamError('unsupported sudo arguments:'+str(args))
+    opts.preserve_env_with_vars = preserve_env_with_vars
     return opts
 
 
@@ -139,6 +150,7 @@ class Options(mitogen.parent.Options):
 
     selinux_role = None
     selinux_type = None
+    preserve_env_with_vars = ()
 
     def __init__(self, username=None, sudo_path=None, password=None,
                  preserve_env=None, set_home=None, sudo_args=None,
@@ -152,6 +164,7 @@ class Options(mitogen.parent.Options):
             self.password = mitogen.core.to_text(password)
         self.preserve_env = option(self.preserve_env,
             preserve_env, opts.preserve_env)
+        self.preserve_env_with_vars = opts.preserve_env_with_vars
         self.set_home = option(self.set_home, set_home, opts.set_home)
         self.login = option(self.login, login, opts.login)
         self.selinux_role = option(self.selinux_role, selinux_role, opts.role)
@@ -212,6 +225,7 @@ class Connection(mitogen.parent.Connection):
         ]
         if self.options.preserve_env:
             bits += ['-E']
+        bits += list(self.options.preserve_env_with_vars)
         if self.options.set_home:
             bits += ['-H']
         if self.options.login:

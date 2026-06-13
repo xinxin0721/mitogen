@@ -368,13 +368,19 @@ Connection Methods
         searched if given as a filename. Defaults to ``lxc``.
 
 .. currentmodule:: mitogen.parent
-.. method:: Router.podman (container=None, podman_path=None, username=None, \**kwargs)
+.. method:: Router.podman (container=None, image=None, podman_path=None, username=None, \**kwargs)
 
     Construct a context on the local machine over a ``podman`` invocation.
+    The ``container`` or ``image`` parameter must be specified.
     Accepts all parameters accepted by :meth:`local`, in addition to:
 
     :param str container:
-        The name of the Podman container to connect to.
+        The name of an existing Podman container to connect to, using
+        ``podman exec``.
+    :param str image:
+        Image tag to use to construct a temporary container using
+        ``podman run``. The container will be automatically removed when
+        the connection is closed.
     :param str podman_path:
         Filename or complete path to the ``podman`` binary. ``PATH`` will be
         searched if given as a filename. Defaults to ``podman``.
